@@ -3,9 +3,38 @@ from fastapi.responses import JSONResponse
 import ccxt
 import requests
 
-app = FastAPI(
-    servers=[{"url": "https://volatility-scout.onrender.com"}]
-)
+from fastapi.openapi.utils import get_openapi
+
+app = FastAPI()
+
+@app.get("/")
+def root():
+    return {"ok": True, "exchange": "kucoin", "msg": "Volatility Scout up. Try /scan"}
+
+@app.get("/scan", summary="Scan", description="Find moderate-volatility coins for 0.5-1 % daily grid targets.")
+def scan(min_volume_usd: float = 20000000):
+    # your logic here
+    return {"result": "test"}  # placeholder
+
+# 👇 ADD THIS to inject the servers block
+def custom_openapi():
+    if app.openapi_schema:
+        return app.openapi_schema
+    openapi_schema = get_openapi(
+        title="Volatility Scout",
+        version="1.0.0",
+        description="Scans crypto pairs for grid bot conditions",
+        routes=app.routes,
+    )
+    openapi_schema["servers"] = [
+        {"url": "https://your-render-url.onrender.com"}  # replace with your actual deployed URL
+    ]
+    app.openapi_schema = openapi_schema
+    return app.openapi_schema
+
+app.openapi = custom_openapi
+
+
 
 
 # Telegram alert setup
