@@ -3,7 +3,10 @@ from fastapi.responses import JSONResponse
 import ccxt
 import requests
 
-app = FastAPI()
+app = FastAPI(
+    servers=[{"url": "https://volatility-scout.onrender.com"}]
+)
+
 
 # Telegram alert setup
 BOT_TOKEN = "8334105612:AAGgWu9asW896bMLtpP4Hq7kWs19p8_tdmc"
